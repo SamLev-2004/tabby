@@ -1,0 +1,300 @@
+body { width: 300px; padding: 14px; }
+
+.head { display: flex; align-items: center; gap: 8px; }
+.head h1 { font-size: 15px; flex: 1; }
+
+/* ---- Tabby hero: the mascot plus a speech bubble ---- */
+.hero { display: flex; align-items: center; gap: 10px; margin: 10px 0 12px; }
+.hero-cat {
+  position: relative;
+  flex-shrink: 0;
+  width: 84px; height: 84px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ffe7a3;
+  overflow: visible;
+  cursor: pointer;
+  transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s;
+  animation: hero-in .7s cubic-bezier(.34, 1.56, .64, 1) backwards;
+}
+.hero-cat:hover { transform: rotate(-5deg) scale(1.05); box-shadow: 0 0 0 4px rgb(255 210 94 / .35); }
+.hero-cat:active { transform: scale(.93); transition-duration: .08s; }
+@keyframes hero-in {
+  0% { transform: translateY(26px) scale(.3) rotate(-20deg); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: none; }
+}
+.tabby { display: block; overflow: visible; }
+
+.bubble {
+  position: relative;
+  flex: 1;
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 8px 10px;
+  transform-origin: left center;
+  animation: bubble-in .45s cubic-bezier(.34, 1.56, .64, 1) .25s backwards;
+}
+.bubble.pop { animation: bubble-pop .4s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes bubble-in { from { transform: scale(.4) translateX(-14px); opacity: 0; } }
+@keyframes bubble-pop { 0% { transform: scale(1); } 35% { transform: scale(1.06, .94); } 70% { transform: scale(.98, 1.02); } 100% { transform: scale(1); } }
+.quip.typing::after {
+  content: "";
+  display: inline-block;
+  width: 2px; height: 1em;
+  margin-left: 1px;
+  vertical-align: -2px;
+  background: currentColor;
+  animation: caret .5s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+.bubble::before {
+  content: "";
+  position: absolute;
+  left: -6px; top: 50%;
+  width: 12px; height: 12px;
+  background: var(--panel);
+  transform: translateY(-50%) rotate(45deg);
+  border-radius: 2px;
+}
+.status { position: relative; margin: 0; color: var(--muted); font-weight: 600; }
+.status.on { color: var(--ok); }
+.quip { position: relative; margin: 2px 0 0; font-size: 12px; }
+.quip:empty { display: none; }
+
+/* Tabby's drawing. Colors live here because the extension's CSP blocks inline styles. */
+.t-fur { fill: #ffffff; }
+.t-ink { fill: #1f2233; }
+.t-pink { fill: #ffb8c6; }
+.t-belly { fill: #ffefe3; }
+.t-nose { fill: #f27a93; }
+.t-mouth { fill: #c2405f; }
+.t-lock { fill: #ffd25e; }
+.t-sweat { fill: #9ccbff; }
+.t-spark { fill: #ffd25e; }
+.t-k5 { stroke: #1f2233; stroke-width: 5; stroke-linejoin: round; }
+.t-k3 { stroke: #1f2233; stroke-width: 3; stroke-linejoin: round; }
+.t-l3, .t-l4, .t-l5 { fill: none; stroke: #1f2233; stroke-linecap: round; stroke-linejoin: round; }
+.t-l3 { stroke-width: 3; }
+.t-l4 { stroke-width: 4; }
+.t-l5 { stroke-width: 5; }
+.t-st { fill: none; stroke-width: 7; stroke-linecap: round; }
+.t-blue { stroke: #4c7df0; }
+.t-rose { stroke: #ee6fa8; }
+.t-green { stroke: #34b37e; }
+.t-tl0 { fill: none; stroke: #1f2233; stroke-width: 28; stroke-linecap: round; }
+.t-tl1 { fill: none; stroke: #ffffff; stroke-width: 18; stroke-linecap: round; }
+.t-td { fill: none; stroke-width: 18; stroke-dasharray: 5 40; }
+.t-tdb { stroke: #4c7df0; }
+.t-tdp { stroke: #ee6fa8; stroke-dashoffset: -15; }
+.t-tdg { stroke: #34b37e; stroke-dashoffset: -30; }
+.t-z { font: 600 26px system-ui, sans-serif; fill: #6b7088; }
+
+/* Moods: only the face for the current data-mood is shown. */
+.t-face { display: none; }
+.tabby[data-mood="idle"] .f-idle,
+.tabby[data-mood="herd"] .f-herd,
+.tabby[data-mood="tidy"] .f-tidy,
+.tabby[data-mood="nap"] .f-nap,
+.tabby[data-mood="worried"] .f-worried,
+.tabby[data-mood="shh"] .f-shh,
+.tabby[data-mood="tidy"] .f-spark,
+.tabby[data-mood="pet"] .f-tidy,
+.tabby[data-mood="pet"] .f-pet { display: inline; }
+
+/* Eyes follow the cursor; JS sets --lx / --ly (SVG user units) and --tilt. */
+.t-eyes { transform: translate(var(--lx, 0px), var(--ly, 0px)); transition: transform .18s ease-out; }
+.tabby[data-mood="idle"] .t-head,
+.tabby[data-mood="shh"] .t-head {
+  transform-origin: 120px 150px;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform .35s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* Ear twitches, out of sync so they feel random. */
+.t-ear-l { transform-origin: 88px 72px; animation: t-ear-l 6.3s ease-in-out infinite; }
+.t-ear-r { transform-origin: 152px 72px; animation: t-ear-r 8.9s ease-in-out 1.7s infinite; }
+@keyframes t-ear-l { 0%, 88%, 100% { transform: rotate(0); } 91% { transform: rotate(-14deg); } 94% { transform: rotate(4deg); } 97% { transform: rotate(-6deg); } }
+@keyframes t-ear-r { 0%, 90%, 100% { transform: rotate(0); } 93% { transform: rotate(14deg); } 96% { transform: rotate(-3deg); } }
+.tabby[data-mood="nap"] .t-ear { animation: none; transform: rotate(0); }
+.tabby[data-mood="worried"] .t-ear-l { animation: none; transform: rotate(-12deg); transition: transform .3s; }
+.tabby[data-mood="worried"] .t-ear-r { animation: none; transform: rotate(12deg); transition: transform .3s; }
+
+/* Herding: colored tab chips swoop in toward the paws. */
+.t-chip-1 { fill: #4c7df0; }
+.t-chip-2 { fill: #ee6fa8; }
+.t-chip-3 { fill: #34b37e; }
+.t-chip { transform-box: fill-box; transform-origin: center; animation: t-chip-l .75s cubic-bezier(.3, .7, .4, 1) infinite both; }
+.t-chip-2 { animation-name: t-chip-r; animation-delay: .25s; }
+.t-chip-3 { animation-name: t-chip-t; animation-delay: .5s; }
+@keyframes t-chip-l { 0% { transform: translate(-110px, -70px) rotate(-30deg); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(0, 0) rotate(0) scale(.5); opacity: 0; } }
+@keyframes t-chip-r { 0% { transform: translate(110px, -80px) rotate(30deg); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(0, 0) rotate(0) scale(.5); opacity: 0; } }
+@keyframes t-chip-t { 0% { transform: translate(-20px, -190px) rotate(15deg); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(0, 0) rotate(0) scale(.5); opacity: 0; } }
+
+/* Petting: purr, squish and hearts. */
+.t-heart { fill: #ff7aa0; transform-box: fill-box; transform-origin: center; animation: t-heart 1.3s ease-out infinite both; }
+.t-h2 { animation-delay: .35s; }
+.t-h3 { animation-delay: .7s; }
+@keyframes t-heart { 0% { transform: translateY(10px) scale(.2); opacity: 0; } 25% { transform: translateY(0) scale(1.15); opacity: 1; } 100% { transform: translateY(-46px) scale(.8) rotate(12deg); opacity: 0; } }
+.tabby[data-mood="pet"] .t-whole { transform-origin: 120px 212px; animation: t-squish .5s cubic-bezier(.34, 1.56, .64, 1), t-purr .09s linear .5s infinite alternate; }
+@keyframes t-squish { 0% { transform: scale(1); } 30% { transform: scale(1.12, .86); } 60% { transform: scale(.95, 1.06); } 100% { transform: scale(1); } }
+@keyframes t-purr { from { transform: translateX(-1.2px); } to { transform: translateX(1.2px); } }
+.tabby[data-mood="pet"] .t-tail { animation-duration: .6s; }
+
+/* Shh: the collar padlock jiggles and glints. */
+.t-glint { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; opacity: 0; }
+.tabby[data-mood="shh"] .t-lockg { transform-origin: 120px 150px; animation: t-jiggle .6s ease-in-out .2s 2; }
+.tabby[data-mood="shh"] .t-glint { animation: t-glint 1.2s ease-in-out .3s infinite; }
+@keyframes t-jiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(10deg); } }
+@keyframes t-glint { 0%, 100% { opacity: 0; } 40% { opacity: 1; } }
+
+/* Worried: the sweat drop slides down and refills. */
+.t-drip { transform-box: fill-box; transform-origin: center top; animation: t-drip 1.6s ease-in infinite; }
+@keyframes t-drip { 0% { transform: translateY(-4px) scale(.4); opacity: 0; } 20% { transform: translateY(0) scale(1); opacity: 1; } 75% { opacity: 1; } 100% { transform: translateY(26px) scale(.85, 1.1); opacity: 0; } }
+
+/* Ambient: slow blink and tail swish */
+.t-blink { transform-box: fill-box; transform-origin: center; animation: t-blink 4.2s infinite; }
+@keyframes t-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+.t-tail { transform-origin: 150px 196px; animation: t-swish 2.4s ease-in-out infinite; }
+@keyframes t-swish { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-9deg); } }
+
+/* Herding: head tracks the tabs, tail goes quick */
+.tabby[data-mood="herd"] .t-head { transform-origin: 120px 150px; animation: t-look .7s ease-in-out infinite; }
+.tabby[data-mood="herd"] .t-tail { animation-duration: .9s; }
+@keyframes t-look { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+
+/* All tidy: one hop with sparkles */
+.tabby[data-mood="tidy"] .t-whole { transform-origin: 120px 212px; animation: t-hop 1.8s ease-in-out 1; }
+@keyframes t-hop {
+  0%, 58%, 100% { transform: translateY(0) scale(1, 1); }
+  10% { transform: translateY(0) scale(1.06, .92); }
+  26% { transform: translateY(-26px) scale(.96, 1.05); }
+  40% { transform: translateY(0) scale(1.05, .94); }
+  48% { transform: translateY(0) scale(.98, 1.02); }
+}
+.t-spark { transform-box: fill-box; transform-origin: center; animation: t-spark 1.6s ease-out 1 both; }
+.t-s2 { animation-delay: .15s; }
+.t-s3 { animation-delay: .3s; }
+.t-s4 { animation-delay: .45s; }
+@keyframes t-spark {
+  0%, 18% { transform: scale(0) rotate(0deg); opacity: 0; }
+  32% { transform: scale(1.25) rotate(30deg); opacity: 1; }
+  55% { transform: scale(.9) rotate(45deg); opacity: 1; }
+  100% { transform: scale(0) rotate(90deg); opacity: 0; }
+}
+
+/* Napping: slow breathing and drifting Z's */
+.tabby[data-mood="nap"] .t-whole { transform-origin: 120px 212px; animation: t-breathe 3.2s ease-in-out infinite; }
+.tabby[data-mood="nap"] .t-tail { animation: none; }
+@keyframes t-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, 1.035); } }
+.t-z { animation: t-z 3.6s ease-out infinite both; }
+.t-z2 { animation-delay: 1.8s; }
+@keyframes t-z { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(22px, -54px); opacity: 0; } }
+
+/* Shh: paw comes up to the mouth */
+.t-paw { animation: t-paw .5s cubic-bezier(.2, .8, .2, 1) 1 both; }
+@keyframes t-paw { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* Too many tabs: a small worried wobble */
+.tabby[data-mood="worried"] .t-head { transform-origin: 120px 150px; animation: t-wobble 2.6s ease-in-out infinite; }
+@keyframes t-wobble { 0%, 70%, 100% { transform: rotate(0deg); } 76% { transform: rotate(-4deg); } 84% { transform: rotate(4deg); } 92% { transform: rotate(-2deg); } }
+
+/* Confetti burst (spawned by JS; direction comes in through CSS variables). */
+.confetti {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 7px; height: 11px;
+  border-radius: 2px;
+  pointer-events: none;
+  opacity: 0;
+  animation: confetti 1.15s cubic-bezier(.15, .7, .35, 1) var(--delay, 0s) forwards;
+}
+.confetti.round { width: 8px; height: 8px; border-radius: 50%; }
+.c-0 { background: #4c7df0; }
+.c-1 { background: #ee6fa8; }
+.c-2 { background: #34b37e; }
+.c-3 { background: #ffd25e; }
+.c-4 { background: #a678f0; }
+@keyframes confetti {
+  0% { transform: translate(-50%, -50%) scale(.4); opacity: 1; }
+  55% { transform: translate(calc(-50% + var(--dx) * .85), calc(-50% + var(--dy))) rotate(calc(var(--rot) * .6)); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 46px)) rotate(var(--rot)); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabby, .tabby *, .hero-cat, .bubble, .quip::after, .stats div, .stats strong, .actions button, .actions button::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .confetti { display: none; }
+}
+
+/* ---- Stats, actions, footer ---- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.stats div {
+  background: var(--panel);
+  border-radius: var(--radius);
+  padding: 8px 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+}
+.stats strong { display: inline-block; font-size: 17px; font-variant-numeric: tabular-nums; }
+.stats strong.bump { animation: num-bump .5s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes num-bump { 0% { transform: scale(1); } 35% { transform: scale(1.35); color: var(--accent); } 100% { transform: scale(1); } }
+.stats span { color: var(--muted); font-size: 11px; }
+
+/* Staggered entrance for tiles and buttons. */
+.stats div, .actions button { animation: rise .45s cubic-bezier(.2, .8, .3, 1.2) backwards; }
+.stats div:nth-child(1) { animation-delay: .30s; }
+.stats div:nth-child(2) { animation-delay: .36s; }
+.stats div:nth-child(3) { animation-delay: .42s; }
+.stats div:nth-child(4) { animation-delay: .48s; }
+.actions button:nth-child(1) { animation-delay: .50s; }
+.actions button:nth-child(2) { animation-delay: .56s; }
+.actions button:nth-child(3) { animation-delay: .62s; }
+.actions button:nth-child(4) { animation-delay: .68s; }
+@keyframes rise { from { transform: translateY(10px); opacity: 0; } }
+
+.actions { display: grid; gap: 6px; }
+.actions button {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  text-align: left;
+  transition: transform .12s ease-out, border-color .15s, background-color .15s;
+}
+.actions button:not(:disabled):hover { transform: translateY(-1px); }
+.actions button:not(:disabled):active { transform: scale(.97); }
+.actions button.primary { text-align: center; }
+/* A shine sweeps across the main button on hover. */
+.actions button.primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .45) 50%, transparent 70%);
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+.actions button.primary:hover::after { animation: shine .8s ease-out; }
+@keyframes shine { to { transform: translateX(100%); } }
+
+.toast { min-height: 1.45em; margin: 8px 0 4px; color: var(--muted); font-size: 12px; }
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  font-size: 11px;
+}
+.private { color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+.lock { flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

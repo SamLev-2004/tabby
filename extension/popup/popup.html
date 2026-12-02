@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tabby</title>
+  <link rel="stylesheet" href="../ui/base.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="head">
+    <img src="../icons/icon32.png" alt="" width="22" height="22">
+    <h1>Tabby</h1>
+    <label class="switch" title="Group tabs automatically">
+      <input type="checkbox" id="enabled">
+      <span class="track"><span class="thumb"></span></span>
+      <span class="sr">Auto-group</span>
+    </label>
+  </header>
+
+  <section class="hero">
+    <button type="button" class="hero-cat" id="pet" title="Pet Tabby">
+      <!-- Tabby, the mascot. data-mood picks the face and animation: idle, nap, herd, tidy, worried, shh, pet. -->
+      <svg class="tabby" id="tabby" data-mood="idle" viewBox="0 0 240 240" width="84" height="84" role="img" aria-labelledby="tabby-label">
+        <title id="tabby-label">Tabby the cat, waiting</title>
+        <g class="t-whole">
+          <g class="t-tail">
+            <path class="t-tl0" d="M150 196 C196 204 214 168 198 140 C192 128 182 124 176 130"/>
+            <path class="t-tl1" d="M150 196 C196 204 214 168 198 140 C192 128 182 124 176 130"/>
+            <path class="t-td t-tdb" d="M150 196 C196 204 214 168 198 140 C192 128 182 124 176 130"/>
+            <path class="t-td t-tdp" d="M150 196 C196 204 214 168 198 140 C192 128 182 124 176 130"/>
+            <path class="t-td t-tdg" d="M150 196 C196 204 214 168 198 140 C192 128 182 124 176 130"/>
+          </g>
+          <path class="t-k5 t-fur" d="M72 200 C64 152 88 122 120 122 C152 122 176 152 168 200 Q120 210 72 200 Z"/>
+          <ellipse class="t-belly" cx="120" cy="180" rx="24" ry="18"/>
+          <ellipse class="t-k5 t-fur" cx="100" cy="201" rx="15" ry="9"/>
+          <ellipse class="t-k5 t-fur" cx="140" cy="201" rx="15" ry="9"/>
+          <path class="t-l3" d="M96 197 V203 M104 197 V203 M136 197 V203 M144 197 V203"/>
+          <g class="t-head">
+            <g class="t-ear t-ear-l">
+              <path class="t-k5 t-fur" d="M66 84 L72 32 L110 58 Z"/>
+              <path class="t-pink" d="M76 68 L79 46 L97 59 Z"/>
+            </g>
+            <g class="t-ear t-ear-r">
+              <path class="t-k5 t-fur" d="M174 84 L168 32 L130 58 Z"/>
+              <path class="t-pink" d="M164 68 L161 46 L143 59 Z"/>
+            </g>
+            <ellipse class="t-k5 t-fur" cx="120" cy="96" rx="66" ry="52"/>
+            <ellipse class="t-pink" cx="82" cy="119" rx="11" ry="6.5"/>
+            <ellipse class="t-pink" cx="158" cy="119" rx="11" ry="6.5"/>
+            <path class="t-l3" d="M62 108 L40 103 M62 116 L40 118 M178 108 L200 103 M178 116 L200 118"/>
+            <path class="t-k3 t-nose" d="M113 108 Q120 103 127 108 Q123 115 120 115 Q117 115 113 108 Z"/>
+            <path class="t-st t-blue" d="M104 51 V63"/>
+            <path class="t-st t-rose" d="M120 49 V66"/>
+            <path class="t-st t-green" d="M136 51 V63"/>
+
+            <g class="t-face f-idle">
+              <g class="t-eyes"><g class="t-blink">
+                <ellipse class="t-ink" cx="96" cy="98" rx="9" ry="11.5"/><ellipse class="t-ink" cx="144" cy="98" rx="9" ry="11.5"/>
+                <circle class="t-fur" cx="99.5" cy="93.5" r="3.6"/><circle class="t-fur" cx="147.5" cy="93.5" r="3.6"/>
+              </g></g>
+              <path class="t-l4" d="M120 115 V119 M110 119 Q115 125 120 119 Q125 125 130 119"/>
+            </g>
+            <g class="t-face f-herd">
+              <ellipse class="t-ink" cx="102" cy="98" rx="8.5" ry="11"/><ellipse class="t-ink" cx="150" cy="98" rx="8.5" ry="11"/>
+              <circle class="t-fur" cx="105" cy="94" r="3.4"/><circle class="t-fur" cx="153" cy="94" r="3.4"/>
+              <path class="t-k3 t-nose" d="M115 119 Q115 130 120 130 Q125 130 125 119 Z"/>
+              <path class="t-l4" d="M120 115 V119 M110 119 Q115 124 120 119 Q125 124 130 119"/>
+            </g>
+            <g class="t-face f-tidy">
+              <path class="t-l5" d="M86 101 Q96 89 106 101 M134 101 Q144 89 154 101"/>
+              <path class="t-k3 t-mouth" d="M108 118 Q120 136 132 118 Q120 123 108 118 Z"/>
+              <path class="t-l3" d="M120 115 V119"/>
+            </g>
+            <g class="t-face f-nap">
+              <path class="t-l5" d="M86 97 Q96 105 106 97 M134 97 Q144 105 154 97"/>
+              <path class="t-l4" d="M120 115 V118 M114 121 Q120 124 126 121"/>
+            </g>
+            <g class="t-face f-worried">
+              <g class="t-eyes">
+                <ellipse class="t-ink" cx="96" cy="100" rx="8" ry="10"/><ellipse class="t-ink" cx="144" cy="100" rx="8" ry="10"/>
+                <circle class="t-fur" cx="99" cy="96" r="3"/><circle class="t-fur" cx="147" cy="96" r="3"/>
+              </g>
+              <path class="t-l4" d="M84 82 L102 76 M138 76 L156 82"/>
+              <path class="t-l4" d="M120 115 V121 M110 123 Q115 119 120 123 Q125 127 130 123"/>
+              <path class="t-k3 t-sweat t-drip" d="M180 54 Q189 68 180 74 Q171 68 180 54 Z"/>
+            </g>
+            <g class="t-face f-shh">
+              <path class="t-l5" d="M86 99 Q96 91 106 99"/>
+              <g class="t-eyes"><ellipse class="t-ink" cx="144" cy="98" rx="9" ry="11.5"/><circle class="t-fur" cx="147.5" cy="93.5" r="3.6"/></g>
+            </g>
+
+            <path class="t-st t-blue" d="M82 143 Q120 162 158 143"/>
+            <g class="t-lockg">
+              <path class="t-l3" d="M113 157 V152 A7 7 0 0 1 127 152 V157"/>
+              <rect class="t-k3 t-lock" x="109" y="155" width="22" height="16" rx="5"/>
+              <circle class="t-ink" cx="120" cy="162" r="2.2"/>
+              <path class="t-glint" d="M113 158 L116 158"/>
+            </g>
+
+            <g class="t-face f-shh t-paw">
+              <ellipse class="t-k5 t-fur" cx="122" cy="125" rx="14" ry="11"/>
+              <path class="t-l3" d="M117 116 V121 M127 116 V121"/>
+            </g>
+          </g>
+        </g>
+        <g class="t-face f-nap">
+          <text class="t-z" x="186" y="70">z</text>
+          <text class="t-z t-z2" x="186" y="70">z</text>
+        </g>
+        <g class="t-face f-spark">
+          <g transform="translate(30 40)"><path class="t-k3 t-spark" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5 Z"/></g>
+          <g transform="translate(214 40)"><path class="t-k3 t-spark t-s2" d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5 Z"/></g>
+          <g transform="translate(22 150)"><path class="t-k3 t-spark t-s3" d="M0 -10 L2.6 -2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6 -2.6 Z"/></g>
+          <g transform="translate(224 104)"><path class="t-k3 t-spark t-s4" d="M0 -10 L2.6 -2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6 -2.6 Z"/></g>
+        </g>
+        <!-- Herding: tab chips fly in toward the paws. -->
+        <g class="t-face f-herd" transform="translate(120 206)">
+          <rect class="t-k3 t-chip t-chip-1" x="-13" y="-8" width="26" height="16" rx="5"/>
+          <rect class="t-k3 t-chip t-chip-2" x="-13" y="-8" width="26" height="16" rx="5"/>
+          <rect class="t-k3 t-chip t-chip-3" x="-13" y="-8" width="26" height="16" rx="5"/>
+        </g>
+        <!-- Petting: hearts float up. -->
+        <g class="t-face f-pet">
+          <g transform="translate(36 78)"><path class="t-k3 t-heart" d="M0 6 C-14 -4 -10 -18 0 -10 C10 -18 14 -4 0 6 Z"/></g>
+          <g transform="translate(206 66)"><path class="t-k3 t-heart t-h2" d="M0 6 C-14 -4 -10 -18 0 -10 C10 -18 14 -4 0 6 Z"/></g>
+          <g transform="translate(214 150)"><path class="t-k3 t-heart t-h3" d="M0 6 C-14 -4 -10 -18 0 -10 C10 -18 14 -4 0 6 Z"/></g>
+        </g>
+      </svg>
+    </button>
+    <div class="bubble" id="bubble">
+      <p class="status" id="status">Loading…</p>
+      <p class="quip" id="quip"></p>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Current tabs">
+    <div><strong id="s-tabs">–</strong><span>tabs</span></div>
+    <div><strong id="s-groups">–</strong><span>groups</span></div>
+    <div><strong id="s-dupes">–</strong><span>duplicates</span></div>
+    <div><strong id="s-idle">–</strong><span id="s-idle-label">idle</span></div>
+  </section>
+
+  <section class="actions">
+    <button id="groupNow" class="primary">Group tabs now</button>
+    <button id="closeDuplicates">Close duplicates</button>
+    <button id="sleepIdle">Sleep idle tabs</button>
+    <button id="ungroupAll" class="quiet">Ungroup all &amp; pause</button>
+  </section>
+
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+  <footer class="foot">
+    <span class="private" id="private" title="Tabby has no network permission and never sends data anywhere">
+      <svg class="lock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11 V8 a4 4 0 0 1 8 0 V11"/></svg>
+      Runs locally · no data leaves your browser
+    </span>
+    <a href="#" id="openOptions">Settings</a>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

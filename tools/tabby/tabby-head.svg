@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="36 14 168 168" width="168" height="168">
+  <!-- Tabby, the mascot: head mark used for 48px and 128px icons. -->
+  <g stroke="#1F2233" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M66 84 L72 32 L110 58 Z" fill="#ffffff" stroke-width="5"/>
+    <path d="M174 84 L168 32 L130 58 Z" fill="#ffffff" stroke-width="5"/>
+    <path d="M76 68 L79 46 L97 59 Z" fill="#FFB8C6" stroke="none"/>
+    <path d="M164 68 L161 46 L143 59 Z" fill="#FFB8C6" stroke="none"/>
+    <ellipse cx="120" cy="96" rx="66" ry="52" fill="#ffffff" stroke-width="5"/>
+    <ellipse cx="82" cy="119" rx="11" ry="6.5" fill="#FFB8C6" stroke="none"/>
+    <ellipse cx="158" cy="119" rx="11" ry="6.5" fill="#FFB8C6" stroke="none"/>
+    <path d="M62 108 L40 103 M62 116 L40 118 M178 108 L200 103 M178 116 L200 118" fill="none" stroke-width="3"/>
+    <path d="M113 108 Q120 103 127 108 Q123 115 120 115 Q117 115 113 108 Z" fill="#F27A93" stroke-width="3"/>
+    <path d="M104 51 V63" stroke="#4C7DF0" stroke-width="7" fill="none"/>
+    <path d="M120 49 V66" stroke="#EE6FA8" stroke-width="7" fill="none"/>
+    <path d="M136 51 V63" stroke="#34B37E" stroke-width="7" fill="none"/>
+    <ellipse cx="96" cy="98" rx="9" ry="11.5" fill="#1F2233" stroke="none"/>
+    <ellipse cx="144" cy="98" rx="9" ry="11.5" fill="#1F2233" stroke="none"/>
+    <circle cx="99.5" cy="93.5" r="3.6" fill="#ffffff" stroke="none"/>
+    <circle cx="147.5" cy="93.5" r="3.6" fill="#ffffff" stroke="none"/>
+    <path d="M120 115 V119 M110 119 Q115 125 120 119 Q125 125 130 119" fill="none" stroke-width="4"/>
+    <path d="M82 143 Q120 162 158 143" stroke="#4C7DF0" stroke-width="7" fill="none"/>
+    <path d="M113 157 V152 A7 7 0 0 1 127 152 V157" fill="none" stroke-width="3"/>
+    <rect x="109" y="155" width="22" height="16" rx="5" fill="#FFD25E" stroke-width="3"/>
+    <circle cx="120" cy="162" r="2.2" fill="#1F2233" stroke="none"/>
+  </g>
+</svg>

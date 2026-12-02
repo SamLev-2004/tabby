@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tabby settings</title>
+  <link rel="stylesheet" href="../ui/base.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header class="head">
+      <img src="../icons/icon48.png" alt="" width="36" height="36">
+      <div>
+        <h1>Tabby</h1>
+        <p class="muted">Private, automatic tab groups.</p>
+      </div>
+    </header>
+
+    <form id="form">
+      <section class="card">
+        <h2>Grouping</h2>
+        <label class="row">
+          <span><strong>Group tabs automatically</strong><small>Groups update as you open and browse tabs.</small></span>
+          <span class="switch"><input type="checkbox" name="enabled"><span class="track"><span class="thumb"></span></span></span>
+        </label>
+        <label class="row">
+          <span><strong>Tabs needed to form a group</strong><small>A site gets its own group once this many of its tabs are open. Custom groups below always apply.</small></span>
+          <input type="number" name="minTabs" min="1" max="50" required>
+        </label>
+        <label class="row">
+          <span><strong>Separate subdomains</strong><small>Put mail.google.com and docs.google.com in different groups.</small></span>
+          <span class="switch"><input type="checkbox" name="splitSubdomains"><span class="track"><span class="thumb"></span></span></span>
+        </label>
+        <label class="row">
+          <span><strong>Collapse groups you're not using</strong><small>Only the group with the active tab stays open.</small></span>
+          <span class="switch"><input type="checkbox" name="collapseInactive"><span class="track"><span class="thumb"></span></span></span>
+        </label>
+        <p class="hint">Groups you create or rename yourself are never changed. Pinned tabs are never grouped.</p>
+      </section>
+
+      <section class="card">
+        <h2>Hygiene</h2>
+        <label class="row">
+          <span><strong>Close duplicate tabs automatically</strong><small>When a tab opens a page that's already open, switch to the existing tab instead.</small></span>
+          <span class="switch"><input type="checkbox" name="autoCloseDuplicates"><span class="track"><span class="thumb"></span></span></span>
+        </label>
+        <label class="row">
+          <span><strong>Tabs count as idle after (days)</strong><small>"Sleep idle tabs" in the popup unloads these to free memory. They reload when you click them.</small></span>
+          <input type="number" name="idleDays" min="1" max="365" required>
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Custom groups</h2>
+        <p class="muted">Put several sites in one named group. One pattern per line, for example
+          <code>github.com</code>, <code>*.atlassian.net</code> or <code>google.com/maps</code>.</p>
+        <div id="rules"></div>
+        <button type="button" id="addRule">+ Add custom group</button>
+      </section>
+
+      <section class="card">
+        <h2>Never group</h2>
+        <p class="muted">Sites that should always stay out of groups. One pattern per line.</p>
+        <textarea name="excluded" rows="4" spellcheck="false" placeholder="mail.google.com&#10;localhost"></textarea>
+      </section>
+
+      <div class="bar">
+        <button type="submit" class="primary">Save</button>
+        <button type="button" id="reset" class="quiet">Reset to defaults</button>
+        <span id="saved" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+
+    <section class="card privacy">
+      <h2>🔒 Privacy</h2>
+      <ul>
+        <li><strong>No network access.</strong> Tabby has no host permissions, and its security policy blocks every outgoing connection (<code>connect-src 'none'</code>).</li>
+        <li><strong>No tracking or analytics.</strong> No accounts, no telemetry, no remote code.</li>
+        <li><strong>Nothing about your browsing is saved.</strong> Tab addresses are read only in memory to decide groups. The only things stored are these settings, kept on this device (not synced).</li>
+        <li><strong>Permissions:</strong> <code>tabs</code> to read tab addresses, <code>tabGroups</code> to make groups, <code>storage</code> for these settings.</li>
+      </ul>
+    </section>
+  </main>
+
+  <template id="ruleTpl">
+    <div class="rule">
+      <div class="rule-head">
+        <input type="text" class="rule-name" placeholder="Group name, e.g. Work" maxlength="40" aria-label="Group name">
+        <select class="rule-color" aria-label="Group color"></select>
+        <button type="button" class="rule-del quiet" aria-label="Remove group">Remove</button>
+      </div>
+      <textarea class="rule-patterns" rows="3" spellcheck="false" placeholder="github.com&#10;*.atlassian.net" aria-label="Sites in this group"></textarea>
+    </div>
+  </template>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>
