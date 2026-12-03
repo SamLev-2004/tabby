@@ -2,7 +2,7 @@
 // `api` is the `chrome` namespace (or a test double with the same shape).
 
 import {
-  normalizeSettings, keyForTab, planWindow, findDuplicates, findIdle, normalizeForDuplicates,
+  normalizeSettings, planWindow, findDuplicates, findIdle, normalizeForDuplicates,
 } from './grouping.js';
 
 const BUSY_ERROR = /cannot be edited right now|user may be dragging/i;
@@ -84,6 +84,7 @@ export function createEngine(api, { debounceMs = 350, retryMs = 900, maxRetries 
         ]);
         const plan = planWindow(tabs, groups, m, s);
 
+        for (const a of plan.adopt) m.set(a.groupId, a.title);
         if (plan.ungroup.length) await api.tabs.ungroup(plan.ungroup);
         for (const a of plan.add) await api.tabs.group({ groupId: a.groupId, tabIds: a.tabIds });
         for (const r of plan.retitle) {
@@ -135,20 +136,18 @@ export function createEngine(api, { debounceMs = 350, retryMs = 900, maxRetries 
     }
   }
 
-  /** After a restart group ids change; re-adopt groups that look exactly like ours. */
+  /**
+   * After a reload or restart, re-claim groups that look exactly like ours (same rule the
+   * planner uses on every pass) and forget ids of groups that no longer exist.
+   */
   async function adoptExisting() {
     const s = await getSettings();
     const m = await getManaged();
     const live = new Set();
-    for (const g of await api.tabGroups.query({})) {
-      live.add(g.id);
-      if (m.has(g.id)) continue;
-      const tabs = await api.tabs.query({ groupId: g.id });
-      const keys = tabs.map((t) => keyForTab(t, s));
-      const first = keys[0];
-      if (first && keys.every((k) => k && k.key === first.key) && (g.title === first.title || g.title === first.longTitle)) {
-        m.set(g.id, g.title);
-      }
+    for (const windowId of await normalWindowIds()) {
+      const [tabs, groups] = await Promise.all([api.tabs.query({ windowId }), api.tabGroups.query({ windowId })]);
+      for (const g of groups) live.add(g.id);
+      for (const a of planWindow(tabs, groups, m, s).adopt) m.set(a.groupId, a.title);
     }
     for (const id of [...m.keys()]) if (!live.has(id)) m.delete(id);
     await saveManaged();
@@ -156,6 +155,7 @@ export function createEngine(api, { debounceMs = 350, retryMs = 900, maxRetries 
 
   async function ungroupAll() {
     await saveSettings({ enabled: false }); // otherwise auto-grouping would redo it at once
+    await adoptExisting(); // include our groups from before a restart
     const m = await getManaged();
     for (const g of await api.tabGroups.query({})) {
       if (m.get(g.id) !== g.title) continue;
@@ -203,14 +203,13 @@ export function createEngine(api, { debounceMs = 350, retryMs = 900, maxRetries 
 
   async function stats() {
     const s = await getSettings();
-    const m = await getManaged();
     const tabs = await api.tabs.query({});
     const groups = await api.tabGroups.query({});
     return {
       enabled: s.enabled,
       tabs: tabs.length,
       windows: new Set(tabs.map((t) => t.windowId)).size,
-      groups: groups.filter((g) => m.get(g.id) === g.title).length,
+      groups: groups.length, // every group you can see, including ones you made yourself
       duplicates: findDuplicates(tabs).length,
       idle: findIdle(tabs, s.idleDays).length,
       idleDays: s.idleDays,

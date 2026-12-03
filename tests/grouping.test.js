@@ -146,7 +146,7 @@ test('planWindow: colliding short titles fall back to full domains', () => {
 test('planWindow: idempotent once grouped', () => {
   const groups = [{ id: 10, title: 'github' }];
   const tabs = [tab(1, 'https://github.com/a', { groupId: 10 }), tab(2, 'https://github.com/b', { groupId: 10 })];
-  assert.deepEqual(planWindow(tabs, groups, new Map([[10, 'github']]), S({})), { ungroup: [], add: [], create: [], retitle: [] });
+  assert.deepEqual(planWindow(tabs, groups, new Map([[10, 'github']]), S({})), { adopt: [], ungroup: [], add: [], create: [], retitle: [] });
 });
 
 test('planWindow: reuses a group whose tabs all changed site and retitles it', () => {

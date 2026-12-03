@@ -106,6 +106,79 @@ test('adoptExisting re-claims our groups after a browser restart', async () => {
   assert.equal(b.groupOf(k.id).id, gid2);
 });
 
+test('after an extension reload or browser restart, new tabs join the existing group instead of a duplicate', async () => {
+  const b = fakeChrome();
+  const y1 = b.addTab('https://www.youtube.com/watch?v=1');
+  const y2 = b.addTab('https://www.youtube.com/watch?v=2');
+  await createEngine(b.api, opts).regroupWindow(1);
+  const gid = b.groupOf(y1.id).id;
+  assert.equal(b.groupOf(y2.id).id, gid);
+
+  // Reload: session memory is wiped and adoptExisting has not run (or ran before tabs were restored).
+  b.store.session = {};
+  const fresh = createEngine(b.api, opts);
+  const y3 = b.addTab('https://www.youtube.com/watch?v=3');
+  await fresh.regroupWindow(1);
+  assert.equal(b.groupOf(y3.id).id, gid, 'new youtube tab joins the existing youtube group');
+  assert.equal(b.state.groups.filter((g) => g.title === 'youtube').length, 1);
+});
+
+test('two groups for the same site in a window are merged into one', async () => {
+  const b = fakeChrome();
+  const a = b.addTab('https://youtube.com/a');
+  const c = b.addTab('https://youtube.com/b');
+  const d = b.addTab('https://youtube.com/c');
+  const e2 = b.addTab('https://youtube.com/d');
+  b.userGroup([a.id, c.id], 'youtube');
+  b.userGroup([d.id, e2.id], 'youtube');
+  await createEngine(b.api, opts).regroupWindow(1);
+  assert.equal(b.state.groups.length, 1);
+  assert.equal(new Set([a, c, d, e2].map((t) => b.groupOf(t.id).id)).size, 1);
+});
+
+test('a group that never got its name (naming failed) is fixed, not duplicated', async () => {
+  const b = fakeChrome();
+  const a = b.addTab('https://github.com/a');
+  const c = b.addTab('https://github.com/b');
+  const gid = b.userGroup([a.id, c.id], '');
+  b.store.session = { managed: { [gid]: 'github' } };
+  b.addTab('https://github.com/c');
+  await createEngine(b.api, opts).regroupWindow(1);
+  assert.equal(b.state.groups.length, 1);
+  assert.equal(b.state.groups[0].title, 'github');
+});
+
+test('a lone user group that happens to match a site name is not dissolved', async () => {
+  const b = fakeChrome();
+  const a = b.addTab('https://youtube.com/a');
+  const gid = b.userGroup([a.id], 'youtube');
+  await createEngine(b.api, opts).regroupWindow(1);
+  assert.equal(b.groupOf(a.id)?.id, gid);
+});
+
+test('groups stat counts every visible group, even after Tabby forgets its own', async () => {
+  const b = fakeChrome();
+  b.addTab('https://youtube.com/a');
+  b.addTab('https://youtube.com/b');
+  const u = b.addTab('https://x.com/1');
+  b.userGroup([u.id], 'Mine');
+  await createEngine(b.api, opts).regroupWindow(1);
+  b.store.session = {}; // extension reloaded / browser restarted
+  const s = await createEngine(b.api, opts).stats();
+  assert.equal(s.groups, 2);
+});
+
+test('ungroupAll after a restart still removes Tabby-style groups but keeps the user groups', async () => {
+  const b = fakeChrome();
+  const y1 = b.addTab('https://youtube.com/a');
+  const y2 = b.addTab('https://youtube.com/b');
+  b.userGroup([y1.id, y2.id], 'youtube'); // restored group, ids not remembered
+  const u = b.addTab('https://x.com/1');
+  b.userGroup([u.id], 'Mine');
+  await createEngine(b.api, opts).ungroupAll();
+  assert.deepEqual(b.state.groups.map((g) => g.title), ['Mine']);
+});
+
 test('closeDuplicates, sleepIdle and stats', async () => {
   const b = fakeChrome();
   const e = createEngine(b.api, opts);

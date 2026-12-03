@@ -190,7 +190,52 @@ try {
     return groups.map((g) => g.title).sort();
   })()`);
   check(merged.includes('Reading') && !merged.includes('wikipedia') && !merged.includes('example'), 'custom group merges wikipedia + example', JSON.stringify(merged));
+
+  // Reloading the extension wipes its memory of which groups it made. A new tab for the
+  // same site must still join the existing group, not start a duplicate one.
+  const ytWin = await bg.eval(`(async () => {
+    const win = await chrome.windows.create({ url: ['http://www.youtube.com/watch?v=1', 'http://www.youtube.com/watch?v=2'] });
+    await new Promise((r) => setTimeout(r, 2500));
+    return win.id;
+  })()`);
+  await bg.eval('setTimeout(() => chrome.runtime.reload(), 100); "reloading"');
   bg.close();
+  let sw2;
+  for (let i = 0; i < 40 && !sw2; i++) {
+    await sleep(250);
+    sw2 = (await targets()).find((t) => t.type === 'service_worker' && t.url.startsWith(extOrigin) && t.id !== sw.id);
+  }
+  if (!sw2) throw new Error('service worker did not come back after reload');
+  const bg2 = cdp(sw2.webSocketDebuggerUrl);
+  const afterReload = await bg2.eval(`(async () => {
+    await chrome.tabs.create({ windowId: ${ytWin}, url: 'http://www.youtube.com/watch?v=3', active: false });
+    await new Promise((r) => setTimeout(r, 2500));
+    const groups = await chrome.tabGroups.query({ windowId: ${ytWin} });
+    const tabs = await chrome.tabs.query({ windowId: ${ytWin} });
+    return { titles: groups.map((g) => g.title), grouped: tabs.filter((t) => t.groupId !== -1).length };
+  })()`);
+  check(afterReload.titles.length === 1 && afterReload.titles[0] === 'youtube' && afterReload.grouped === 3,
+    'after an extension reload, a new youtube tab joins the existing group', JSON.stringify(afterReload));
+
+  // After a browser restart, groups are restored with new ids, possibly after Tabby's startup
+  // check has run. Simulate a restored "youtube" group Tabby doesn't remember, then open more
+  // youtube tabs: they must join it, not sit ungrouped or form a second "youtube" group.
+  const restored = await bg2.eval(`(async () => {
+    const win = await chrome.windows.create({ url: ['http://www.youtube.com/watch?v=r1', 'http://www.youtube.com/watch?v=r2'] });
+    const ids = (await chrome.tabs.query({ windowId: win.id })).map((t) => t.id);
+    const gid = await chrome.tabs.group({ tabIds: ids, createProperties: { windowId: win.id } });
+    await chrome.tabGroups.update(gid, { title: 'youtube', color: 'red' });
+    await new Promise((r) => setTimeout(r, 1500));
+    await chrome.tabs.create({ windowId: win.id, url: 'http://www.youtube.com/watch?v=n1', active: false });
+    await chrome.tabs.create({ windowId: win.id, url: 'http://www.youtube.com/watch?v=n2', active: false });
+    await new Promise((r) => setTimeout(r, 2500));
+    const groups = await chrome.tabGroups.query({ windowId: win.id });
+    const tabs = await chrome.tabs.query({ windowId: win.id });
+    return { titles: groups.map((g) => g.title), inOriginal: tabs.filter((t) => t.groupId === gid).length };
+  })()`);
+  check(restored.titles.length === 1 && restored.inOriginal === 4,
+    'new youtube tabs join a restored youtube group (no duplicate)', JSON.stringify(restored));
+  bg2.close();
 } catch (err) {
   console.error('ERROR', err.message);
   failures++;

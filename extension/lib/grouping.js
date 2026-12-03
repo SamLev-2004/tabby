@@ -171,20 +171,57 @@ export function keyForTab(tab, settings) {
  * @param groups   [{ id, title, color }]           groups in this window
  * @param managed  Map<groupId, title>              groups this extension owns
  * @param settings normalized settings
- * @returns {{ ungroup: number[], add: {groupId, tabIds}[], create: {key,title,color,tabIds}[], retitle: {groupId,title,color}[] }}
+ * @returns {{ adopt: {groupId,title}[], ungroup: number[], add: {groupId, tabIds}[], create: {key,title,color,tabIds}[], retitle: {groupId,title,color}[] }}
  *
  * Groups the user made (or renamed) are never touched, and neither are tabs inside them.
+ * A group is recognized as ours when we remember making it, or when it looks exactly like
+ * one of ours (named after the site, holding only that site's tabs). The second rule matters
+ * because the remembered ids are lost when the extension reloads and change when the
+ * browser restarts; without it a restored "youtube" group would get a duplicate next to it.
  */
 export function planWindow(tabs, groups, managed, settings) {
-  const isManaged = (gid) => gid !== -1 && managed.has(gid) && groups.some((g) => g.id === gid && g.title === managed.get(gid));
-  const plan = { ungroup: [], add: [], create: [], retitle: [] };
+  const plan = { adopt: [], ungroup: [], add: [], create: [], retitle: [] };
+  const keyOf = new Map();
+  for (const tab of tabs) if (!tab.pinned) keyOf.set(tab.id, keyForTab(tab, settings));
+
+  // '' = we created it but naming it failed; it gets its name below.
+  const remembered = (g) => managed.has(g.id) && (g.title === managed.get(g.id) || g.title === '');
+  const owned = new Set(groups.filter(remembered).map((g) => g.id));
+
+  // Tabs per key that we're free to group (ungrouped, or already in our groups).
+  const freeCount = new Map();
+  for (const tab of tabs) {
+    const k = keyOf.get(tab.id);
+    const gid = tab.groupId ?? -1;
+    if (k && (gid === -1 || owned.has(gid))) freeCount.set(k.key, (freeCount.get(k.key) || 0) + 1);
+  }
+  const lookalikes = [];
+  for (const g of groups) {
+    if (owned.has(g.id) || !g.title) continue;
+    const members = tabs.filter((t) => t.groupId === g.id);
+    const keys = members.map((t) => keyOf.get(t.id));
+    const first = keys[0];
+    if (first && keys.every((k) => k && k.key === first.key) && (g.title === first.title || g.title === first.longTitle)) {
+      lookalikes.push({ g, k: first, n: members.length });
+    }
+  }
+  for (const { g, k } of lookalikes) {
+    // Only adopt when the site has enough tabs to deserve a group anyway, so a user's
+    // single-tab group that happens to be called "youtube" is never dissolved.
+    const total = (freeCount.get(k.key) || 0) + lookalikes.filter((x) => x.k.key === k.key).reduce((s, x) => s + x.n, 0);
+    if (k.explicit || total >= settings.minTabs) {
+      owned.add(g.id);
+      plan.adopt.push({ groupId: g.id, title: g.title });
+    }
+  }
+  const isManaged = (gid) => owned.has(gid);
   const buckets = new Map();
 
   for (const tab of tabs) {
     if (tab.pinned) continue;
     const gid = tab.groupId ?? -1;
     if (gid !== -1 && !isManaged(gid)) continue; // user's own group: hands off
-    const k = keyForTab(tab, settings);
+    const k = keyOf.get(tab.id);
     if (!k) {
       if (gid !== -1) plan.ungroup.push(tab.id);
       continue;
